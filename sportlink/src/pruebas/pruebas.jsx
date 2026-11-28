@@ -1064,7 +1064,39 @@ const mostrarToast = (titulo, mensaje, tipo = "success") => {
                       {puedeEliminarPrueba(prueba) && (
                         <div className="pr-card-owner">
                           {puedeEditarPrueba(prueba) && (
-                            <button className="pr-link" onClick={() => abrirEdicion(prueba)}>Editar</button>
+                            <>
+                              <button className="pr-link" onClick={() => abrirEdicion(prueba)}>Editar</button>
+                              <button
+                                className="pr-link"
+                                title="Crear una nueva prueba con estos datos precargados"
+                                onClick={() => {
+                                  const copia = { ...prueba };
+                                  delete copia.idprueba;
+                                  delete copia.id;
+                                  // Próxima semana
+                                  if (copia.fechaprueba) {
+                                    const f = new Date(`${copia.fechaprueba.substring(0, 10)}T12:00:00`);
+                                    f.setDate(f.getDate() + 7);
+                                    const yyyy = f.getFullYear();
+                                    const mm = String(f.getMonth() + 1).padStart(2, "0");
+                                    const dd = String(f.getDate()).padStart(2, "0");
+                                    copia.fechaprueba = `${yyyy}-${mm}-${dd}`;
+                                  }
+                                  if (copia.fechacierre) {
+                                    const fc = new Date(`${copia.fechacierre.substring(0, 10)}T12:00:00`);
+                                    fc.setDate(fc.getDate() + 7);
+                                    const yyyy = fc.getFullYear();
+                                    const mm = String(fc.getMonth() + 1).padStart(2, "0");
+                                    const dd = String(fc.getDate()).padStart(2, "0");
+                                    copia.fechacierre = `${yyyy}-${mm}-${dd}`;
+                                  }
+                                  setPruebaEditando(copia);
+                                  setModalCrearAbierto(true);
+                                }}
+                              >
+                                Duplicar
+                              </button>
+                            </>
                           )}
                           <button
                             className="pr-link pr-link--danger"

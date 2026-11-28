@@ -71,7 +71,77 @@ function FormularioPrueba({ idclub, prueba = null, onGuardado, onCancelar }) {
   const [loading,  setLoading]  = useState(false);
   const [errorApi, setErrorApi] = useState("");
 
-  const idDeporteOriginal = Number(p.deporte?.iddeporte) || null;
+  // Sedes frecuentes
+  const [sedesFrecuentes, setSedesFrecuentes] = useState([]);
+  const [sedeSeleccionada, setSedeSeleccionada] = useState("");
+  const [guardandoSede, setGuardandoSede] = useState(false);
+
+  // Múltiples categorías
+  const [categoriasSeleccionadas, setCategoriasSeleccionadas] = useState(
+    Array.isArray(p.categorias) && p.categorias.length > 0
+      ? p.categorias
+      : (p.categoria ? [p.categoria] : [])
+  );
+  const [nuevaCat, setNuevaCat] = useState("");
+
+  useEffect(() => {
+    api.get("/api/sedes")
+      .then(res => setSedesFrecuentes(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {});
+  }, []);
+
+  const seleccionarSedeFrecuente = (idsede) => {
+    setSedeSeleccionada(idsede);
+    if (!idsede) return;
+    const s = sedesFrecuentes.find(item => String(item.idsede) === String(idsede));
+    if (s) {
+      setZona(s.alias || s.ubicacion || s.direccion);
+      setDireccion(s.direccion || "");
+      setLatitud(s.latitud);
+      setLongitud(s.longitud);
+    }
+  };
+
+  const guardarUbicacionComoSede = async () => {
+    if (!direccion && !zona) {
+      alert("Primero ingresá o seleccioná una dirección en el mapa.");
+      return;
+    }
+    const alias = prompt("Nombre para recordar esta sede (ej: Sede Central, Cancha Auxiliar):", zona || "Sede Club");
+    if (!alias) return;
+
+    setGuardandoSede(true);
+    try {
+      const res = await api.post("/api/sedes", {
+        alias,
+        direccion: direccion || zona,
+        ubicacion: zona,
+        latitud,
+        longitud
+      });
+      setSedesFrecuentes(prev => [res.data, ...prev]);
+      setSedeSeleccionada(res.data.idsede);
+      alert("¡Sede guardada en tus lugares frecuentes!");
+    } catch {
+      alert("No se pudo guardar la sede.");
+    } finally {
+      setGuardandoSede(false);
+    }
+  };
+
+  const agregarCategoria = () => {
+    const limpia = nuevaCat.trim();
+    if (!limpia) return;
+    if (!categoriasSeleccionadas.includes(limpia)) {
+      setCategoriasSeleccionadas(prev => [...prev, limpia]);
+      if (!categoria) setCategoria(limpia);
+    }
+    setNuevaCat("");
+  };
+
+  const quitarCategoria = (cat) => {
+    setCategoriasSeleccionadas(prev => prev.filter(c => c !== cat));
+  };
 
   useEffect(() => {
     if (!idclubResuelto) return;
@@ -168,7 +238,10 @@ function FormularioPrueba({ idclub, prueba = null, onGuardado, onCancelar }) {
       formData.append("horafin",     horafin);
       formData.append("estado",      estado);            // 'true' o 'false'
       formData.append("descripcion", descripcion.trim());
-      formData.append("categoria",   categoria.trim());
+      formData.append("categoria",   (categoriasSeleccionadas.length > 0 ? categoriasSeleccionadas.join(", ") : categoria).trim());
+      if (categoriasSeleccionadas.length > 0) {
+        formData.append("categorias", JSON.stringify(categoriasSeleccionadas));
+      }
       formData.append("zona",        zona.trim());
       formData.append("direccion",   (direccion || zona).trim());
       if (latitud != null && !isNaN(Number(latitud))) {
@@ -307,19 +380,49 @@ function FormularioPrueba({ idclub, prueba = null, onGuardado, onCancelar }) {
         </div>
       </div>
 
+      {/* ── Sedes frecuentes ── */}
+      {sedesFrecuentes.length > 0 && (
+        <div className="form-grupo">
+          <label className="form-label">Usar sede habitual</label>
+          <CustomSelect
+            value={sedeSeleccionada}
+            onChange={(e) => seleccionarSedeFrecuente(e.target.value)}
+            options={[
+              { value: "", label: "Seleccionar sede guardada..." },
+              ...sedesFrecuentes.map(s => ({ value: s.idsede, label: `📍 ${s.alias} (${s.direccion})` }))
+            ]}
+          />
+        </div>
+      )}
+
       {/* ── Fila doble: Categoría + Género ─────────────────────────── */}
       <div className="form-fila-doble">
         <div className="form-grupo">
           <label className="form-label">
-            Categoría<span>*</span>
+            Categorías<span>*</span>
           </label>
-          <input
-            type="text"
-            className="form-input"
-            value={categoria}
-            onChange={(e) => setCategoria(e.target.value)}
-            placeholder="ej. Sub-17, Primera, Libre"
-          />
+          <div style={{ display: "flex", gap: "8px" }}>
+            <input
+              type="text"
+              className="form-input"
+              value={nuevaCat}
+              onChange={(e) => setNuevaCat(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); agregarCategoria(); } }}
+              placeholder="ej. 2008, Sub-17..."
+            />
+            <button type="button" className="btn-guardar-sede" style={{ whiteSpace: "nowrap" }} onClick={agregarCategoria}>
+              + Añadir
+            </button>
+          </div>
+          {categoriasSeleccionadas.length > 0 && (
+            <div className="chips-dias-container" style={{ marginTop: 8 }}>
+              {categoriasSeleccionadas.map(c => (
+                <span key={c} className="chip-dia is-active" style={{ cursor: "default" }}>
+                  {c} <button type="button" onClick={() => quitarCategoria(c)} style={{ border: "none", background: "transparent", color: "inherit", cursor: "pointer", marginLeft: 4 }}>×</button>
+                </span>
+              ))}
+            </div>
+          )}
           {errores.categoria && <span className="error-feedback">{errores.categoria}</span>}
         </div>
 
@@ -343,9 +446,16 @@ function FormularioPrueba({ idclub, prueba = null, onGuardado, onCancelar }) {
 
       {/* ── Zona ───────────────────────────────────────────────────── */}
       <div className="form-grupo">
-        <label className="form-label">
-          Zona / Lugar<span>*</span>
-        </label>
+        <div className="sedes-frecuentes-barra">
+          <label className="form-label">
+            Zona / Lugar<span>*</span>
+          </label>
+          {direccion && (
+            <button type="button" className="btn-guardar-sede" onClick={guardarUbicacionComoSede} disabled={guardandoSede}>
+              ⭐ Guardar como sede habitual
+            </button>
+          )}
+        </div>
         <InputDireccionOSM
           value={zona}
           onChangeText={(txt) => setZona(txt)}

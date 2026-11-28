@@ -1,11 +1,156 @@
 .form-error-banner{ color:#ff4d4f; font-size:13px; font-weight:700; padding:8px; background-color:rgba(255,77,79,0.06); border-radius:6px; margin-bottom:8px }
-.formulario-entrenamiento input[type="checkbox"], .formulario-entrenamiento .checkbox-input{ width:16px; height:16px; accent-color:var(--primary) }
+.formulario-entrenamiento input[type="checkbox"], .formulario-entrenamiento .checkbox-input{ width:16px; height:16px; accent-color:var(--primary, #2deff2) }
 .checkbox-row{ display:flex; align-items:center; gap:8px }
 .checkbox-label{ cursor:pointer }
-.recurrente-opciones{ margin-top:8px }
 .form-fila-doble{ display:flex; gap:12px }
 .form-fila-doble .form-grupo{ flex:1 }
 .form-ayuda-fila{ display:flex; justify-content:space-between; align-items:baseline; gap:12px }
 .form-contador{ flex:none; font-size:13px; color:var(--slk-text-2, #8a94a6); font-variant-numeric:tabular-nums }
 .form-contador.is-cerca{ color:var(--slk-text, #fff); font-weight:700 }
 .form-contador.is-excedido{ color:#c62828; font-weight:700 }
+
+/* ── Panel de Configuración de Lote y Recurrencia ── */
+.panel-batch-box {
+  background: var(--slk-step, rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.panel-batch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.panel-batch-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--slk-text, #fff);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips-dias-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px 0;
+}
+
+.chip-dia {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: transparent;
+  color: var(--slk-text-2, #a6acaf);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip-dia.is-active {
+  background: var(--slk-accent, #2deff2);
+  color: #0e1011;
+  border-color: var(--slk-accent, #2deff2);
+}
+
+.turnos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.turno-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+
+.turno-item-info {
+  flex: 1;
+  font-size: 14px;
+  color: var(--slk-text, #fff);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-eliminar-turno {
+  background: transparent;
+  border: none;
+  color: #ff6b6b;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.btn-eliminar-turno:hover {
+  background: rgba(255, 107, 107, 0.12);
+}
+
+.btn-agregar-turno {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px dashed var(--slk-accent, #2deff2);
+  color: var(--slk-accent, #2deff2);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-agregar-turno:hover {
+  background: rgba(45, 239, 242, 0.08);
+}
+
+.resumen-lote-tag {
+  display: inline-block;
+  background: rgba(45, 239, 242, 0.15);
+  color: var(--slk-accent, #2deff2);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+/* ── Selector y guardado de Sedes Frecuentes ── */
+.sedes-frecuentes-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.btn-guardar-sede {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slk-accent, #2deff2);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+.btn-guardar-sede:hover {
+  opacity: 0.8;
+}

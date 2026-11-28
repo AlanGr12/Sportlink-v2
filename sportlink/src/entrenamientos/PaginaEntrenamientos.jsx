@@ -695,7 +695,34 @@ const PaginaEntrenamientos = ({ usuario }) => {
                       {(esPropietario(e) || esAdmin) && (
                         <div className="pr-card-owner">
                           {esPropietario(e) && (
-                            <button className="pr-link" onClick={() => { setEntrenamientoSeleccionado(e); setModalAbierto(true); }}>Editar</button>
+                            <>
+                              <button className="pr-link" onClick={() => { setEntrenamientoSeleccionado(e); setModalAbierto(true); }}>Editar</button>
+                              <button
+                                className="pr-link"
+                                title="Crear un nuevo entrenamiento usando estos datos"
+                                onClick={() => {
+                                  const copia = { ...e };
+                                  delete copia.id;
+                                  delete copia.identrenamientos;
+                                  delete copia.identrenamiento;
+                                  delete copia.ident;
+                                  delete copia.id_serie;
+                                  delete copia.nro_sesion;
+                                  if (copia.fechaentr) {
+                                    const f = new Date(`${copia.fechaentr.substring(0, 10)}T12:00:00`);
+                                    f.setDate(f.getDate() + 7);
+                                    const yyyy = f.getFullYear();
+                                    const mm = String(f.getMonth() + 1).padStart(2, '0');
+                                    const dd = String(f.getDate()).padStart(2, '0');
+                                    copia.fechaentr = `${yyyy}-${mm}-${dd}`;
+                                  }
+                                  setEntrenamientoSeleccionado(copia);
+                                  setModalAbierto(true);
+                                }}
+                              >
+                                Duplicar
+                              </button>
+                            </>
                           )}
                           <button className="pr-link pr-link--danger" onClick={() => setIdPorBorrar(idDe(e))}>Eliminar</button>
                         </div>

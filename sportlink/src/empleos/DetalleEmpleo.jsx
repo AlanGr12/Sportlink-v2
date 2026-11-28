@@ -474,6 +474,21 @@ function DetalleEmpleo({ empleo, usuario, yaPostulado, onPostulacionExitosa, onE
             <button className="btn-empleo" type="button" onClick={() => onEditar && onEditar(empleo)}>
               ✏️ MODIFICAR VACANTE
             </button>
+            <button 
+              className="btn-empleo" 
+              type="button" 
+              title="Crear una nueva búsqueda a partir de esta vacante"
+              onClick={() => {
+                if (onEditar) {
+                  const copia = { ...empleo };
+                  delete copia.idempleo;
+                  delete copia.id;
+                  onEditar(copia);
+                }
+              }}
+            >
+              📑 DUPLICAR VACANTE
+            </button>
             <button
               className="btn-empleo"
               type="button"
